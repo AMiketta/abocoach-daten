@@ -24,8 +24,12 @@ def norm_prefix(evse):
 def main(src, aliases_path, out):
     aliases = json.load(open(aliases_path, encoding="utf-8"))["aliases"]
     compiled = [(re.compile(a["match"]), a) for a in aliases]
-    with open(src, encoding="utf-8-sig", errors="replace") as f:
-        lines = f.read().splitlines()
+    raw = open(src, "rb").read()
+    try:
+        text_in = raw.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        text_in = raw.decode("cp1252", errors="replace")  # BNetzA liefert teils Windows-1252/Latin-1
+    lines = text_in.splitlines()
     as_of = ""
     start = None
     for i, l in enumerate(lines[:40]):
